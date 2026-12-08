@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SAT Score Hider</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <h1>SAT Score Hider</h1>
+        <p id="status" class="status" role="status">Checking this tab</p>
+    </header>
+
+    <div class="controls">
+        <button id="showAll" class="btn-primary">Show scores</button>
+        <button id="hideAll" class="btn-secondary">Hide scores</button>
+    </div>
+
+    <section class="settings-container" aria-label="Settings">
+        <div class="setting-wrapper">
+            <div id="audio-settings-header" class="setting-item is-clickable" role="button" tabindex="0" aria-expanded="false">
+                <span class="label">Sound</span>
+                <div class="right-content">
+                    <button id="sound-toggle-btn" class="icon-btn" role="switch" aria-checked="true" aria-label="Sound effects" title="Toggle sound"></button>
+                    <span class="arrow" aria-hidden="true"></span>
+                </div>
+            </div>
+            <div class="collapsible-content"><div class="collapsible-content-inner">
+                <h2 class="subsection-title">Total score</h2>
+                <div id="threshold-list"></div>
+                <div id="threshold-controls" class="threshold-controls">
+                    <button id="add-threshold-btn" class="btn-link">Add range</button>
+                    <button id="save-thresholds-btn" class="btn-primary btn-small">Save</button>
+                </div>
+
+                <h2 class="subsection-title section-thresholds-title">Section scores</h2>
+                <div id="section-threshold-list"></div>
+                <div id="section-threshold-controls" class="threshold-controls">
+                    <button id="add-section-threshold-btn" class="btn-link">Add range</button>
+                    <button id="save-section-thresholds-btn" class="btn-primary btn-small">Save</button>
+                </div>
+            </div></div>
+        </div>
+
+        <div class="setting-wrapper">
+            <div id="confetti-settings-header" class="setting-item is-clickable" role="button" tabindex="0" aria-expanded="false">
+                <span class="label">Confetti</span>
+                <div class="right-content">
+                    <button id="confetti-toggle-btn" class="icon-btn" role="switch" aria-checked="true" aria-label="Confetti" title="Toggle confetti"></button>
+                    <span class="arrow" aria-hidden="true"></span>
+                </div>
+            </div>
+            <div class="collapsible-content"><div class="collapsible-content-inner">
+                <h2 class="subsection-title">Total score</h2>
+                <div id="confetti-threshold-list"></div>
+                <div id="confetti-threshold-controls" class="threshold-controls">
+                    <button id="add-confetti-threshold-btn" class="btn-link">Add range</button>
+                    <button id="save-confetti-thresholds-btn" class="btn-primary btn-small">Save</button>
+                </div>
+
+                <h2 class="subsection-title section-thresholds-title">Section scores</h2>
+                <div id="section-confetti-threshold-list"></div>
+                <div id="section-confetti-threshold-controls" class="threshold-controls">
+                    <button id="add-section-confetti-threshold-btn" class="btn-link">Add range</button>
+                    <button id="save-section-confetti-thresholds-btn" class="btn-primary btn-small">Save</button>
+                </div>
+            </div></div>
+        </div>
+
+        <div class="setting-wrapper">
+            <div id="storage-settings-header" class="setting-item is-clickable" role="button" tabindex="0" aria-expanded="false">
+                <span class="label">Storage</span>
+                <div class="right-content">
+                    <span class="arrow" aria-hidden="true"></span>
+                </div>
+            </div>
+            <div class="collapsible-content"><div class="collapsible-content-inner">
+                <div class="sub-setting-item">
+                    <span>Keep revealed scores revealed</span>
+                    <button id="persistence-toggle-btn" class="icon-btn" role="switch" aria-checked="true" aria-label="Keep revealed scores revealed" title="Toggle score persistence"></button>
+                </div>
+                <div class="sub-setting-item">
+                    <span>Erase saved settings and sounds</span>
+                    <button id="clear-data-btn" class="btn-danger btn-small">Erase</button>
+                </div>
+            </div></div>
+        </div>
+    </section>
+
+    <section class="instructions">
+        <p>Click any covered score to reveal it. Its range, gauge and details reveal with it, on every page.</p>
+        <dl class="shortcuts">
+            <div><dt>Show all</dt><dd><kbd class="keyboard-shortcut">Ctrl+Shift+S</kbd></dd></div>
+            <div><dt>Hide all</dt><dd><kbd class="keyboard-shortcut">Ctrl+Shift+H</kbd></dd></div>
+        </dl>
+    </section>
+
+    <footer class="disclaimer">
+        <p>SAT® is a trademark registered by Collegeboard, which is not affiliated with, and does not endorse, this product.</p>
+    </footer>
+
+    <script src="popup.js"></script>
+</body>
+</html>
