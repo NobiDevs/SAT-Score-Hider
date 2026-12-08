@@ -4,6 +4,9 @@ function shootConfetti(x, y, options = {}) {
             spread = 100
     } = options;
 
+    // people who asked their system for less motion get the sound only
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     const isFirefox = navigator.userAgent.includes('Firefox');
 
     if (isFirefox) {
@@ -83,6 +86,9 @@ function shootConfetti(x, y, options = {}) {
             confetti.style.pointerEvents = 'none';
 
             document.body.appendChild(confetti);
+            // apply the start position now; otherwise the browser can fold it
+            // into the end state and the piece never flies
+            confetti.getBoundingClientRect();
 
             const angle = Math.random() * 2 * Math.PI;
             const distance = Math.random() * spread + 50;

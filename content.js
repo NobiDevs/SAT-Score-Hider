@@ -27,7 +27,7 @@
                 sound: 'audio/Disappointed_Spongebob.mp3'
             },
             {
-                min: 400,
+                min: 240,
                 max: 1099,
                 sound: 'audio/Boom.mp3'
             }
@@ -64,7 +64,7 @@
                 sound: 'audio/Disappointed_Spongebob.mp3'
             },
             {
-                min: 200,
+                min: 120,
                 max: 499,
                 sound: 'audio/Boom.mp3'
             }
@@ -253,7 +253,7 @@
 
     function adoptBox(member, key) {
         const box = member.closest('.speedometer, .progress-bar-container');
-        if (!box || box.dataset.satKey) return;
+        if (!box || box.dataset.satKey === key) return;
         box.dataset.satKey = key;
         box.classList.add('sat-box');
         setHidden(box, !revealed.has(key));
@@ -261,17 +261,39 @@
 
     function scanMembers() {
         document.querySelectorAll(MEMBER_SELECTOR).forEach(el => {
-            if (el.dataset.satKey || el.children.length > 0) return;
+            if (el.children.length > 0) return;
             const text = el.textContent.trim();
+            // React can reuse an element for another test's score, so a
+            // member is keyed again whenever its number changes
+            if (el.dataset.satKey && el.dataset.satText === text) return;
             if (!SCORE_TEXT.test(text)) return;
             const section = sectionOf(el);
             if (!section) return;
             const key = keyFor(el, section);
             el.dataset.satKey = key;
+            el.dataset.satText = text;
             if (isPrimary(el, text)) el.dataset.satPrimary = 'true';
+            else delete el.dataset.satPrimary;
             setHidden(el, !revealed.has(key));
             adoptBox(el, key);
         });
+    }
+
+    // Scores that rendered before the test date were keyed "latest::...";
+    // give them the real date once it shows up
+    function adoptTestDate() {
+        const test = currentTest();
+        if (test === 'latest') return;
+        let changed = false;
+        document.querySelectorAll('[data-sat-key^="latest::"]').forEach(el => {
+            el.dataset.satKey = el.dataset.satKey.replace(/^latest::/, `${test}::`);
+            changed = true;
+        });
+        document.querySelectorAll('[data-sat-needs*="latest::"]').forEach(el => {
+            el.dataset.satNeeds = el.dataset.satNeeds.replace(/latest::/g, `${test}::`);
+            changed = true;
+        });
+        if (changed) applyAll();
     }
 
     function scanVerdicts() {
@@ -331,6 +353,7 @@
         scanMembers();
         scanSentences();
         scanVerdicts();
+        adoptTestDate();
     }
 
     // ---- revealing ----
@@ -343,7 +366,7 @@
     }
 
     function revealGroup(key, origin, celebrate = true) {
-        if (revealed.has(key)) return;
+        if (!key || revealed.has(key)) return;
         const rect = origin ? origin.getBoundingClientRect() : null;
         revealed.add(key);
         persist();
@@ -450,8 +473,10 @@
                 visibleCount: total - hidden,
                 totalCount: total
             });
+            return;
         }
-        return true;
+        // answer straight away so the popup can refresh its status
+        sendResponse({ ok: true });
     });
 
     // ---- startup ----

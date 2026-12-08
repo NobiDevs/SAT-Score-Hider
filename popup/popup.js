@@ -77,13 +77,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 isOverallValid = false;
                 return;
             }
-            if (minNum < 400 || minNum > 1600) {
-                setError(wrapper, 'Score must be between 400 and 1600.', 'min');
+            if (minNum < 240 || minNum > 1600) {
+                setError(wrapper, 'Score must be between 240 and 1600.', 'min');
                 isOverallValid = false;
                 return;
             }
-            if (maxNum < 400 || maxNum > 1600) {
-                setError(wrapper, 'Score must be between 400 and 1600.', 'max');
+            if (maxNum < 240 || maxNum > 1600) {
+                setError(wrapper, 'Score must be between 240 and 1600.', 'max');
                 isOverallValid = false;
                 return;
             }
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
         min: '',
         max: '',
         amount: 'medium'
-    }) {
+    }, list = confettiThresholdList, saveButton = saveConfettiBtn, validateFunction = validateAllRows) {
         const wrapper = document.createElement('div');
         wrapper.className = 'threshold-item-wrapper';
         const item = document.createElement('div');
@@ -239,12 +239,12 @@ document.addEventListener('DOMContentLoaded', function() {
         deleteBtn.title = 'Remove range';
         deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
         [minInput, maxInput, amountSelect].forEach(el => {
-            el.addEventListener('input', () => validateAllRows(confettiThresholdList, saveConfettiBtn));
-            el.addEventListener('change', () => validateAllRows(confettiThresholdList, saveConfettiBtn));
+            el.addEventListener('input', () => validateFunction(list, saveButton));
+            el.addEventListener('change', () => validateFunction(list, saveButton));
         });
         deleteBtn.onclick = () => {
             wrapper.remove();
-            validateAllRows(confettiThresholdList, saveConfettiBtn);
+            validateFunction(list, saveButton);
         };
         const labelsDiv = document.createElement('div');
         labelsDiv.className = 'confetti-threshold-labels';
@@ -265,17 +265,25 @@ document.addEventListener('DOMContentLoaded', function() {
         return wrapper;
     }
 
+    function showUploadError(soundSelect, message) {
+        const wrapper = soundSelect.closest('.threshold-item-wrapper');
+        if (wrapper) setError(wrapper, message, 'sound');
+    }
+
     function handleUpload(soundSelect) {
         const fileInput = document.createElement('input');
         fileInput.type = 'file';
-        fileInput.accept = 'audio/mpeg';
+        fileInput.accept = '.mp3,audio/mpeg';
         fileInput.style.display = 'none';
         document.body.appendChild(fileInput);
         fileInput.onchange = (e) => {
             const file = e.target.files[0];
             document.body.removeChild(fileInput);
             if (!file) return;
-            if (file.type !== 'audio/mpeg') return alert('Please select an MP3 file.');
+            const isMp3 = file.type === 'audio/mpeg' || file.type === 'audio/mp3' || /\.mp3$/i.test(file.name);
+            if (!isMp3) return showUploadError(soundSelect, 'Choose an MP3 file.');
+            // sounds are stored as text in extension storage, which is small
+            if (file.size > 3 * 1024 * 1024) return showUploadError(soundSelect, 'That sound is too big. Choose an MP3 under 3 MB.');
             const reader = new FileReader();
             reader.onload = (event) => {
                 const newSound = {
@@ -288,10 +296,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     chrome.storage.local.set({
                         customSounds
                     }, () => {
+                        if (chrome.runtime.lastError) {
+                            showUploadError(soundSelect, 'There\u2019s no room to save that sound. Remove one or choose a shorter MP3.');
+                            return;
+                        }
                         audioFiles.push(newSound);
                         document.querySelectorAll('.sound-select').forEach(s => populateSelect(s));
                         soundSelect.value = newSound.value;
-                        validateAllRows(thresholdList, saveBtn);
+                        // let the row's own list re-check itself
+                        soundSelect.dispatchEvent(new Event('change'));
                     });
                 });
             };
@@ -320,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function renderSectionConfettiThresholds(thresholds) {
         sectionConfettiThresholdList.innerHTML = '';
-        thresholds.forEach(t => sectionConfettiThresholdList.appendChild(createConfettiThresholdItem(t)));
+        thresholds.forEach(t => sectionConfettiThresholdList.appendChild(createConfettiThresholdItem(t, sectionConfettiThresholdList, saveSectionConfettiThresholdsBtn, validateSectionRows)));
         validateSectionRows(sectionConfettiThresholdList, saveSectionConfettiThresholdsBtn);
     }
 
@@ -353,13 +366,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 isOverallValid = false;
                 return;
             }
-            if (minNum < 200 || minNum > 800) {
-                setError(wrapper, 'Score must be between 200 and 800.', 'min');
+            if (minNum < 120 || minNum > 800) {
+                setError(wrapper, 'Score must be between 120 and 800.', 'min');
                 isOverallValid = false;
                 return;
             }
-            if (maxNum < 200 || maxNum > 800) {
-                setError(wrapper, 'Score must be between 200 and 800.', 'max');
+            if (maxNum < 120 || maxNum > 800) {
+                setError(wrapper, 'Score must be between 120 and 800.', 'max');
                 isOverallValid = false;
                 return;
             }
@@ -399,7 +412,7 @@ document.addEventListener('DOMContentLoaded', function() {
         validateSectionRows(sectionThresholdList, saveSectionThresholdsBtn);
     });
     addSectionConfettiThresholdBtn.addEventListener('click', () => {
-        sectionConfettiThresholdList.insertBefore(createConfettiThresholdItem(), sectionConfettiThresholdList.firstChild);
+        sectionConfettiThresholdList.insertBefore(createConfettiThresholdItem(undefined, sectionConfettiThresholdList, saveSectionConfettiThresholdsBtn, validateSectionRows), sectionConfettiThresholdList.firstChild);
         validateSectionRows(sectionConfettiThresholdList, saveSectionConfettiThresholdsBtn);
     });
 
@@ -498,6 +511,7 @@ document.addEventListener('DOMContentLoaded', function() {
     clearDataBtn.addEventListener('click', () => {
         if (clearDataBtn.classList.contains('is-confirming')) {
             chrome.storage.local.clear(() => {
+                refreshSettings();
                 statusDiv.textContent = 'Settings erased. Refresh the page.';
                 statusDiv.className = 'status warning';
                 clearDataBtn.textContent = 'Erase';
@@ -542,7 +556,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 sound: 'audio/Disappointed_Spongebob.mp3'
             },
             {
-                min: 400,
+                min: 240,
                 max: 1090,
                 sound: 'audio/Boom.mp3'
             }
@@ -578,6 +592,17 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // after an erase, show what the extension will now use: the defaults
+    function refreshSettings() {
+        updateIconUI(soundBtn, true, 'Mute sound effects', 'Unmute sound effects');
+        updateIconUI(confettiBtn, true, 'Disable confetti', 'Enable confetti');
+        updateIconUI(persistenceBtn, true, 'Disable score persistence', 'Enable score persistence');
+        audioFiles = [];
+        loadSoundsAndInitialize();
+        initializeConfettiThresholds();
+        initializeSectionConfettiThresholds();
+    }
+
     function loadSoundsAndInitialize() {
         fetch('../audio/index.json').then(r => r.json()).then(defaultSounds => {
             audioFiles = defaultSounds.audioFiles.map(f => ({
@@ -599,34 +624,64 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // the score sites this extension runs on
+    const SCORE_SITE = /^https?:\/\/(studentscores|mysat)\.collegeboard\.org\//;
+    let statusRequest = 0;
+
+    function setStatus(text, state) {
+        statusDiv.textContent = text;
+        statusDiv.className = `status ${state}`;
+        if (state !== 'active') [showAllBtn, hideAllBtn].forEach(b => b.disabled = true);
+    }
+
+    // Ask the page's script how many scores it is hiding. Safari sometimes
+    // never answers a tab where the script isn't running, so give up after a
+    // moment and say why instead of waiting forever.
     function updateStatus() {
-        addBtn.disabled = false;
+        const request = ++statusRequest;
         chrome.tabs.query({
             active: true,
             currentWindow: true
         }, function(tabs) {
-            if (!tabs[0] || !tabs[0].id) {
-                statusDiv.textContent = 'Can\u2019t read this tab';
-                statusDiv.className = 'status inactive';
-                [showAllBtn, hideAllBtn].forEach(b => b.disabled = true);
+            const tab = tabs && tabs[0];
+            if (!tab || !tab.id) {
+                setStatus('Can\u2019t read this tab', 'inactive');
                 return;
             }
-            chrome.tabs.sendMessage(tabs[0].id, {
+
+            let answered = false;
+            const noAnswer = () => {
+                if (answered || request !== statusRequest) return;
+                answered = true;
+                if (tab.url && SCORE_SITE.test(tab.url)) {
+                    // the page was open before the extension started
+                    setStatus('Reload this page to start hiding scores', 'warning');
+                } else if (tab.url) {
+                    setStatus('Open your College Board score page to use this', 'inactive');
+                } else {
+                    // without access to the site the browser hides its address
+                    setStatus('Open your College Board score page. Already there? Allow SAT Score Hider on it, then reload.', 'inactive');
+                }
+            };
+            const timer = setTimeout(noAnswer, 1500);
+
+            chrome.tabs.sendMessage(tab.id, {
                 action: 'getStatus'
             }, function(response) {
-                if (chrome.runtime.lastError) {
-                    statusDiv.textContent = 'Open a College Board score page to use this';
-                    statusDiv.className = 'status inactive';
-                    [showAllBtn, hideAllBtn].forEach(b => b.disabled = true);
+                clearTimeout(timer);
+                if (chrome.runtime.lastError || !response) {
+                    noAnswer();
                     return;
                 }
-                if (response) {
-                    statusDiv.textContent = 'Active on this page';
-                    statusDiv.className = 'status active';
-                    showAllBtn.disabled = response.hiddenCount === 0;
-                    hideAllBtn.disabled = response.visibleCount === 0;
-                    if (response.totalCount === 0) statusDiv.textContent = 'No scores found on this page';
+                if (answered || request !== statusRequest) return;
+                answered = true;
+                if (response.totalCount === 0) {
+                    setStatus('No scores found on this page', 'inactive');
+                    return;
                 }
+                setStatus('Active on this page', 'active');
+                showAllBtn.disabled = response.hiddenCount === 0;
+                hideAllBtn.disabled = response.visibleCount === 0;
             });
         });
     }
@@ -661,14 +716,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         header.addEventListener('click', () => {
-            const content = header.nextElementSibling;
             header.classList.toggle('expanded');
             header.setAttribute('aria-expanded', String(header.classList.contains('expanded')));
-            if (content.style.maxHeight && content.style.maxHeight !== '0px') {
-                content.style.maxHeight = '0px';
-            } else {
-                content.style.maxHeight = content.scrollHeight + "px";
-            }
         });
     });
 
@@ -692,7 +741,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 sound: 'audio/Disappointed_Spongebob.mp3'
             },
             {
-                min: 200,
+                min: 120,
                 max: 490,
                 sound: 'audio/Boom.mp3'
             }

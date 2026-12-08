@@ -68,19 +68,21 @@ body {
 
 .status {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: var(--s2);
 	margin: var(--s1) 0 0;
 	font-size: 12px;
+	line-height: 16px;
 	color: var(--ink-soft);
 }
 
-/* the status marker is a small redaction block */
+/* the status marker is a small redaction block, level with the first line */
 .status::before {
 	content: "";
 	flex: none;
 	width: 10px;
 	height: 6px;
+	margin-top: 5px;
 	border-radius: 1px;
 	background: var(--control-off);
 }
@@ -234,14 +236,42 @@ button:disabled {
 	transform: translateY(3px) rotate(225deg);
 }
 
+/* Opens to its content's real height (a 0fr to 1fr grid row), so rows added
+   or errors shown while it is open are never cut off. Closed sections are
+   hidden from the keyboard too. */
 .collapsible-content {
-	max-height: 0;
+	display: grid;
+	grid-template-rows: 0fr;
 	overflow: hidden;
-	transition: max-height 0.3s var(--ease-out);
+	visibility: hidden;
+	transition: grid-template-rows 0.3s var(--ease-out), visibility 0s linear 0.3s;
 }
 
+.setting-item.expanded + .collapsible-content {
+	grid-template-rows: 1fr;
+	visibility: visible;
+	transition: grid-template-rows 0.3s var(--ease-out), visibility 0s;
+}
+
+/* spacing lives inside the clipped box; padding would keep a closed
+   section from shrinking to nothing */
 .collapsible-content-inner {
-	padding: var(--s1) 0 var(--s4);
+	min-height: 0;
+	overflow: hidden;
+}
+
+.collapsible-content-inner::before,
+.collapsible-content-inner::after {
+	content: "";
+	display: block;
+}
+
+.collapsible-content-inner::before {
+	height: var(--s1);
+}
+
+.collapsible-content-inner::after {
+	height: var(--s4);
 }
 
 .subsection-title {
