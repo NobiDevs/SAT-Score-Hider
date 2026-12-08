@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateIconUI(button, isEnabled, onTitle, offTitle) {
         button.title = isEnabled ? onTitle : offTitle;
+        button.setAttribute('aria-checked', String(isEnabled));
         isEnabled ? button.classList.remove('muted') : button.classList.add('muted');
     }
 
@@ -152,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function() {
         minInput.value = threshold.min;
         minInput.placeholder = 'Min';
         const separator = document.createElement('span');
-        separator.textContent = '-';
+        separator.textContent = '\u2013';
         const maxInput = document.createElement('input');
         maxInput.type = 'number';
         maxInput.className = 'threshold-max';
@@ -166,8 +167,10 @@ document.addEventListener('DOMContentLoaded', function() {
         changeBtn.className = 'change-btn btn-secondary';
         changeBtn.textContent = 'Upload';
         const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn-secondary';
-        deleteBtn.textContent = 'X';
+        deleteBtn.className = 'btn-icon';
+        deleteBtn.setAttribute('aria-label', 'Remove range');
+        deleteBtn.title = 'Remove range';
+        deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
         [minInput, maxInput, soundSelect].forEach(el => {
             el.addEventListener('input', () => validateFunction(list, saveButton));
             el.addEventListener('change', () => validateFunction(list, saveButton));
@@ -180,12 +183,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const labelsDiv = document.createElement('div');
         labelsDiv.className = 'threshold-labels';
         const minLabel = document.createElement('span');
-        minLabel.textContent = 'MIN';
+        minLabel.textContent = 'Min';
         const sepLabel = document.createElement('span');
         const maxLabel = document.createElement('span');
-        maxLabel.textContent = 'MAX';
+        maxLabel.textContent = 'Max';
         const soundLabel = document.createElement('span');
-        soundLabel.textContent = 'SELECT SOUND';
+        soundLabel.textContent = 'Sound';
         const changeLabel = document.createElement('span');
         const deleteLabel = document.createElement('span');
         labelsDiv.append(minLabel, sepLabel, maxLabel, soundLabel, changeLabel, deleteLabel);
@@ -214,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function() {
         minInput.value = threshold.min;
         minInput.placeholder = 'Min';
         const separator = document.createElement('span');
-        separator.textContent = '-';
+        separator.textContent = '\u2013';
         const maxInput = document.createElement('input');
         maxInput.type = 'number';
         maxInput.className = 'threshold-max';
@@ -231,8 +234,10 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         if (threshold.amount) amountSelect.value = threshold.amount;
         const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn-secondary';
-        deleteBtn.textContent = 'X';
+        deleteBtn.className = 'btn-icon';
+        deleteBtn.setAttribute('aria-label', 'Remove range');
+        deleteBtn.title = 'Remove range';
+        deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
         [minInput, maxInput, amountSelect].forEach(el => {
             el.addEventListener('input', () => validateAllRows(confettiThresholdList, saveConfettiBtn));
             el.addEventListener('change', () => validateAllRows(confettiThresholdList, saveConfettiBtn));
@@ -244,12 +249,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const labelsDiv = document.createElement('div');
         labelsDiv.className = 'confetti-threshold-labels';
         const minLabel = document.createElement('span');
-        minLabel.textContent = 'MIN';
+        minLabel.textContent = 'Min';
         const sepLabel = document.createElement('span');
         const maxLabel = document.createElement('span');
-        maxLabel.textContent = 'MAX';
+        maxLabel.textContent = 'Max';
         const amountLabel = document.createElement('span');
-        amountLabel.textContent = 'INTENSITY';
+        amountLabel.textContent = 'Intensity';
         const deleteLabel = document.createElement('span');
         labelsDiv.append(minLabel, sepLabel, maxLabel, amountLabel, deleteLabel);
         const inputsDiv = document.createElement('div');
@@ -412,11 +417,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }, () => {
             renderThresholds(newThresholds);
             const originalText = saveBtn.textContent;
-            saveBtn.textContent = 'Saved!';
-            saveBtn.style.backgroundColor = '#28a745';
+            saveBtn.textContent = 'Saved';
+            saveBtn.classList.add('is-saved');
             setTimeout(() => {
                 saveBtn.textContent = originalText;
-                saveBtn.style.backgroundColor = '';
+                saveBtn.classList.remove('is-saved');
             }, 1500);
         });
     });
@@ -435,11 +440,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }, () => {
             renderConfettiThresholds(newThresholds);
             const originalText = saveConfettiBtn.textContent;
-            saveConfettiBtn.textContent = 'Saved!';
-            saveConfettiBtn.style.backgroundColor = '#28a745';
+            saveConfettiBtn.textContent = 'Saved';
+            saveConfettiBtn.classList.add('is-saved');
             setTimeout(() => {
                 saveConfettiBtn.textContent = originalText;
-                saveConfettiBtn.style.backgroundColor = '';
+                saveConfettiBtn.classList.remove('is-saved');
             }, 1500);
         });
     });
@@ -458,11 +463,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }, () => {
             renderSectionThresholds(newThresholds);
             const originalText = saveSectionThresholdsBtn.textContent;
-            saveSectionThresholdsBtn.textContent = 'Saved!';
-            saveSectionThresholdsBtn.style.backgroundColor = '#28a745';
+            saveSectionThresholdsBtn.textContent = 'Saved';
+            saveSectionThresholdsBtn.classList.add('is-saved');
             setTimeout(() => {
                 saveSectionThresholdsBtn.textContent = originalText;
-                saveSectionThresholdsBtn.style.backgroundColor = '';
+                saveSectionThresholdsBtn.classList.remove('is-saved');
             }, 1500);
         });
     });
@@ -481,11 +486,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }, () => {
             renderSectionConfettiThresholds(newThresholds);
             const originalText = saveSectionConfettiThresholdsBtn.textContent;
-            saveSectionConfettiThresholdsBtn.textContent = 'Saved!';
-            saveSectionConfettiThresholdsBtn.style.backgroundColor = '#28a745';
+            saveSectionConfettiThresholdsBtn.textContent = 'Saved';
+            saveSectionConfettiThresholdsBtn.classList.add('is-saved');
             setTimeout(() => {
                 saveSectionConfettiThresholdsBtn.textContent = originalText;
-                saveSectionConfettiThresholdsBtn.style.backgroundColor = '';
+                saveSectionConfettiThresholdsBtn.classList.remove('is-saved');
             }, 1500);
         });
     });
@@ -493,9 +498,9 @@ document.addEventListener('DOMContentLoaded', function() {
     clearDataBtn.addEventListener('click', () => {
         if (clearDataBtn.classList.contains('is-confirming')) {
             chrome.storage.local.clear(() => {
-                statusDiv.textContent = 'Data cleared. Please refresh the page.';
+                statusDiv.textContent = 'Settings erased. Refresh the page.';
                 statusDiv.className = 'status warning';
-                clearDataBtn.textContent = 'Clear';
+                clearDataBtn.textContent = 'Erase';
                 clearDataBtn.classList.remove('is-confirming');
 
                 clearInterval(statusInterval);
@@ -505,15 +510,15 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         } else {
             clearDataBtn.classList.add('is-confirming');
-            clearDataBtn.textContent = 'Are you sure?';
+            clearDataBtn.textContent = 'Erase everything?';
             const timeoutId = setTimeout(() => {
                 clearDataBtn.classList.remove('is-confirming');
-                clearDataBtn.textContent = 'Clear';
+                clearDataBtn.textContent = 'Erase';
             }, 3000);
             clearDataBtn.addEventListener('blur', () => {
                 clearTimeout(timeoutId);
                 clearDataBtn.classList.remove('is-confirming');
-                clearDataBtn.textContent = 'Clear';
+                clearDataBtn.textContent = 'Erase';
             }, {
                 once: true
             });
@@ -601,7 +606,7 @@ document.addEventListener('DOMContentLoaded', function() {
             currentWindow: true
         }, function(tabs) {
             if (!tabs[0] || !tabs[0].id) {
-                statusDiv.textContent = 'Cannot access tab';
+                statusDiv.textContent = 'Can\u2019t read this tab';
                 statusDiv.className = 'status inactive';
                 [showAllBtn, hideAllBtn].forEach(b => b.disabled = true);
                 return;
@@ -610,17 +615,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 action: 'getStatus'
             }, function(response) {
                 if (chrome.runtime.lastError) {
-                    statusDiv.textContent = 'Not on Collgeboard website';
+                    statusDiv.textContent = 'Open a College Board score page to use this';
                     statusDiv.className = 'status inactive';
                     [showAllBtn, hideAllBtn].forEach(b => b.disabled = true);
                     return;
                 }
                 if (response) {
-                    statusDiv.textContent = 'Extension active';
+                    statusDiv.textContent = 'Active on this page';
                     statusDiv.className = 'status active';
                     showAllBtn.disabled = response.hiddenCount === 0;
                     hideAllBtn.disabled = response.visibleCount === 0;
-                    if (response.totalCount === 0) statusDiv.textContent = 'No scores found on page';
+                    if (response.totalCount === 0) statusDiv.textContent = 'No scores found on this page';
                 }
             });
         });
@@ -649,9 +654,16 @@ document.addEventListener('DOMContentLoaded', function() {
     setupToggleButton(persistenceBtn, 'persistenceEnabled', (isEnabled) => updateIconUI(persistenceBtn, isEnabled, 'Disable score persistence', 'Enable score persistence'));
 
     [audioSettingsHeader, confettiSettingsHeader, storageSettingsHeader].forEach(header => {
+        header.addEventListener('keydown', (e) => {
+            if (e.target === header && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                header.click();
+            }
+        });
         header.addEventListener('click', () => {
             const content = header.nextElementSibling;
             header.classList.toggle('expanded');
+            header.setAttribute('aria-expanded', String(header.classList.contains('expanded')));
             if (content.style.maxHeight && content.style.maxHeight !== '0px') {
                 content.style.maxHeight = '0px';
             } else {
