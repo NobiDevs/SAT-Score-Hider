@@ -109,123 +109,48 @@
 
     loadAndCacheSettings();
 
-    const HIDDEN_TEXT = '?';
+    // College Board tags every score element with a data-qc-id. Class names change
+    // often, so match on those ids instead (verified against the live site, Dec 2026).
     const SCORE_SELECTORS = [
-        '[data-qc-id*=":db-"] .display-flex'
+        '[data-qc-id$="-score"]',          // ds-tot-score, ds-Math-score, sd-yss-*-score, sd-sc-*-score, sd-spc-*-score, sd-ks-*-section-score
+        '[data-qc-id="ds-ss-tot"]',        // total score in the comparison bar
+        '[data-qc-id*="-range-"]',         // score range low/high (would give the score away)
+        '[data-qc-id*="-projection-"]',    // projected ranges
+        '.score-list-score',               // "additional scores" list
+        '.cb-paragraph4-res'               // mobile layout section scores
     ];
+    const SCORE_SELECTOR = SCORE_SELECTORS.join(',');
 
-    function findScoreElements() {
-        const allElements = document.querySelectorAll('*');
-        const scoreElements = [];
+    function isScoreText(text) {
+        if (!/^\d+$/.test(text)) return false;
+        const n = parseInt(text, 10);
+        return (n >= 400 && n <= 1600) || (n >= 200 && n <= 800) || (n >= 2 && n <= 12);
+    }
 
-        allElements.forEach(element => {
-            if (element.dataset.scoreHiderProcessed) return;
-
-            const text = element.textContent.trim();
-
-            if (/^\d+$/.test(text)) {
-                const num = parseInt(text);
-                if ((num >= 400 && num <= 1600) || (num >= 200 && num <= 800) || (num >= 2 && num <= 8)) {
-
-                    if (element.classList.contains('cb-roboto-light') && element.classList.contains('cb-margin-right-8')) {
-                        scoreElements.push(element.parentElement);
-                    }
-                }
-            }
-        });
-
-        return scoreElements;
+    function scoreKey(element, text) {
+        return `${window.location.pathname}-${element.getAttribute('data-qc-id') || ''}-${text}`;
     }
 
     function hideScores() {
         chrome.storage.local.get('revealedScores', (data) => {
             const revealedScores = data.revealedScores || [];
 
-            SCORE_SELECTORS.forEach(selector => {
-                document.querySelectorAll(selector).forEach(element => {
-                    if (element.dataset.scoreHiderProcessed) return;
-
-                    const elementText = element.textContent.trim();
-                    let scoreElement, text;
-
-                    if (/^\d+$/.test(elementText) && (parseInt(elementText) >= 400 && parseInt(elementText) <= 1600 || parseInt(elementText) >= 200 && parseInt(elementText) <= 800 || parseInt(elementText) >= 2 && parseInt(elementText) <= 8)) {
-
-                        scoreElement = element;
-                        text = elementText;
-                    } else {
-
-                        scoreElement = element.querySelector('.cb-roboto-light.cb-margin-right-8') || element.querySelector('[data-qc-id*="ds-"]');
-                        if (!scoreElement) return;
-                        text = scoreElement.textContent.trim();
-                        if (!(/^\d+$/.test(text) && (parseInt(text) >= 400 && parseInt(text) <= 1600 || parseInt(text) >= 200 && parseInt(text) <= 800 || parseInt(text) >= 2 && parseInt(text) <= 8))) return;
-                    }
-
-                    const scoreId = `${window.location.pathname}--${text}`;
-                    if (cachedPersistenceEnabled && revealedScores.includes(scoreId)) {
-                        element.dataset.scoreHiderProcessed = 'true';
-                        element.dataset.originalContent = element.innerHTML;
-                        element.dataset.originalTextContent = element.textContent;
-                        element.dataset.originalScore = text;
-                        element.innerHTML = element.dataset.originalContent;
-
-                        const restoredScoreElement = element.querySelector('.cb-roboto-light.cb-margin-right-8') || element.querySelector('[data-qc-id*="ds-"]') || element;
-                        if (restoredScoreElement && restoredScoreElement.style.display === 'none') {
-                            restoredScoreElement.style.display = '';
-                        }
-                        restoredScoreElement.style.setProperty('visibility', 'visible', 'important');
-                        element.classList.add('sat-score-revealed');
-                    } else {
-                        hideScoreElement(element, scoreElement);
-                    }
-                });
-            });
-
-            const fallbackElements = findScoreElements();
-            fallbackElements.forEach(element => {
+            document.querySelectorAll(SCORE_SELECTOR).forEach(element => {
                 if (element.dataset.scoreHiderProcessed) return;
-                const scoreElement = element.querySelector('.cb-roboto-light.cb-margin-right-8');
-                if (!scoreElement) return;
-                const text = scoreElement.textContent.trim();
-                const scoreId = `${window.location.pathname}--${text}`;
-                if (cachedPersistenceEnabled && revealedScores.includes(scoreId)) {
+                if (element.children.length > 0) return;
+                const text = element.textContent.trim();
+                if (!isScoreText(text)) return;
+
+                if (cachedPersistenceEnabled && revealedScores.includes(scoreKey(element, text))) {
                     element.dataset.scoreHiderProcessed = 'true';
                     element.dataset.originalContent = element.innerHTML;
-                    element.dataset.originalTextContent = element.textContent;
                     element.dataset.originalScore = text;
-                    element.innerHTML = element.dataset.originalContent;
-
-                    const restoredScoreElement = element.querySelector('.cb-roboto-light.cb-margin-right-8');
-                    if (restoredScoreElement && restoredScoreElement.style.display === 'none') {
-                        restoredScoreElement.style.display = '';
-                    }
-                    restoredScoreElement.style.setProperty('visibility', 'visible', 'important');
                     element.classList.add('sat-score-revealed');
                 } else {
-                    hideScoreElement(element, scoreElement);
+                    hideScoreElement(element, element);
                 }
             });
         });
-    }
-
-    function getScoreId(element) {
-        const originalScore = (element.dataset.originalScore || element.textContent.trim()).replace(/\D/g, '');
-        let sectionName = '';
-        const x = element.getAttribute('x');
-        if (x) {
-            const svgParent = element.closest('svg');
-            if (svgParent) {
-                const el = svgParent.querySelector(`.section-name[x="${x}"]`);
-                if (el) sectionName = el.textContent.trim();
-            }
-        }
-        if (!sectionName) {
-            const header = element.closest('.panel-section-header');
-            if (header) {
-                const el = header.querySelector('.panel-section-header-text');
-                if (el) sectionName = el.textContent.trim();
-            }
-        }
-        return `${window.location.pathname}-${sectionName}-${originalScore}`;
     }
 
     function hideScoreElement(element, scoreElement) {
@@ -264,7 +189,7 @@
         const originalScore = element.dataset.originalScore;
         if (originalScore) {
             if (persist && cachedPersistenceEnabled) {
-                const scoreId = `${window.location.pathname}--${originalScore}`;
+                const scoreId = scoreKey(element, originalScore);
                 chrome.storage.local.get('revealedScores', (data) => {
                     const revealedScores = data.revealedScores || [];
                     if (!revealedScores.includes(scoreId)) {
@@ -317,7 +242,7 @@
                     else if (scoreNum >= 6) soundSrc = 'audio/Disappointed_Spongebob.mp3';
                     else soundSrc = 'audio/Boom.mp3';
                 } else {
-                    const isTotalScore = scoreNum > 800 || element.closest('[data-qc-id*=":db-tot-score"]');
+                    const isTotalScore = scoreNum > 800 || /tot|Total/.test(element.getAttribute('data-qc-id') || '');
                     const thresholds = isTotalScore ? cachedSoundThresholds : cachedSectionSoundThresholds;
                     const threshold = thresholds.find(t => scoreNum >= t.min && scoreNum <= t.max);
                     if (threshold && threshold.sound) {
@@ -341,7 +266,7 @@
                     else if (scoreNum >= 8) amount = 'medium';
                     else if (scoreNum >= 6) amount = 'low';
                 } else {
-                    const isTotalScore = scoreNum > 800 || element.closest('[data-qc-id*=":db-tot-score"]');
+                    const isTotalScore = scoreNum > 800 || /tot|Total/.test(element.getAttribute('data-qc-id') || '');
                     const thresholds = isTotalScore ? cachedConfettiThresholds : cachedSectionConfettiThresholds;
                     const threshold = thresholds.find(t => scoreNum >= t.min && scoreNum <= t.max);
                     if (threshold) {
@@ -376,7 +301,7 @@
         const toPersist = [];
         document.querySelectorAll('.sat-score-hidden').forEach(element => {
             revealScore(element, false, false, false);
-            const scoreId = `${window.location.pathname}--${element.dataset.originalScore}`;
+            const scoreId = scoreKey(element, element.dataset.originalScore);
             toPersist.push(scoreId);
         });
         if (cachedPersistenceEnabled && toPersist.length > 0) {
@@ -399,46 +324,15 @@
         chrome.storage.local.set({
             revealedScores: []
         }, () => {
-
             document.querySelectorAll('[data-score-hider-processed="true"]').forEach(element => {
-
-                const buttons = element.querySelectorAll('.sat-score-reveal-btn');
-                buttons.forEach(button => button.remove());
-
-                let scoreElement = element.querySelector('.cb-roboto-light.cb-margin-right-8') || element.querySelector('[data-qc-id*="ds-"]');
-                if (!scoreElement) {
-
-                    const elementText = element.textContent.trim();
-                    if (/^\d+$/.test(elementText) && (parseInt(elementText) >= 400 && parseInt(elementText) <= 1600 || parseInt(elementText) >= 200 && parseInt(elementText) <= 800 || parseInt(elementText) >= 2 && parseInt(elementText) <= 8)) {
-                        scoreElement = element;
-                    }
+                if (element.dataset.originalContent !== undefined) {
+                    element.innerHTML = element.dataset.originalContent;
                 }
-
-                if (scoreElement) {
-
-                    const revealButton = document.createElement('button');
-                    revealButton.className = 'sat-score-reveal-btn';
-                    revealButton.innerHTML = `<span class="reveal-text">Click to reveal score</span>`;
-                    revealButton.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        revealScore(element);
-                    });
-
-                    if (element === scoreElement) {
-
-                        scoreElement.innerHTML = '';
-                        scoreElement.appendChild(revealButton);
-                    } else {
-
-                        scoreElement.style.display = 'none';
-                        element.insertBefore(revealButton, scoreElement.nextSibling);
-                    }
-                }
-                element.classList.remove('sat-score-revealed');
-                element.classList.add('sat-score-hidden');
-                element.style.cursor = 'pointer';
+                element.classList.remove('sat-score-hidden', 'sat-score-revealed');
+                element.style.cursor = '';
+                delete element.dataset.scoreHiderProcessed;
             });
+            hideScores();
         });
     }
 
@@ -459,6 +353,7 @@
 
     function init() {
 
+        hideScores();
         setTimeout(hideScores, 500);
         setTimeout(hideScores, 1000);
         setTimeout(hideScores, 2000);
@@ -470,7 +365,7 @@
             mutations.forEach((m) => {
                 if (m.type === 'childList' && m.addedNodes.length > 0) shouldCheck = true;
             });
-            if (shouldCheck) setTimeout(hideScores, 200);
+            if (shouldCheck) setTimeout(hideScores, 50);
         });
         observer.observe(document.body, {
             childList: true,
