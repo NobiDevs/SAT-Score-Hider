@@ -1,115 +1,124 @@
-.cb-roboto-light.cb-margin-right-8 {
+/*
+ * SAT Score Hider: page styles
+ *
+ * A hidden score keeps its own text and size; the text turns transparent and an
+ * ink block with a "?" covers it, so the page layout never moves.
+ */
+
+.sat-hidden {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    text-shadow: none !important;
+    text-decoration: none !important;
+    /* ink, with a "?" in the middle like the extension's icon */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M3 5.3C3 3.3 4.4 2 6.1 2c1.8 0 3.1 1.2 3.1 2.9 0 1.4-.8 2.1-1.8 2.8-.9.6-1.3 1.2-1.3 2.4v.9' fill='none' stroke='%23f6f7f8' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.1' cy='15' r='1.4' fill='%23f6f7f8'/%3E%3C/svg%3E") center / auto 0.68em no-repeat, #171a20 !important;
+    background-origin: content-box !important;
+    background-clip: content-box !important;
+    border-radius: 0.14em !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    transition: background-color 0.15s ease-out !important;
+}
+
+div.sat-hidden,
+p.sat-hidden {
+    width: fit-content !important;
+}
+
+.sat-hidden * {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.sat-hidden:hover {
+    background-color: #2e3541 !important;
+}
+
+.sat-hidden:focus-visible {
+    outline: 2px solid #0e7a63 !important;
+    outline-offset: 0.2em !important;
+}
+
+/* the one authored moment: the ink retracts to the right, uncovering the score */
+.sat-wipe {
+    background-image: linear-gradient(#171a20, #171a20);
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-clip: content-box;
+    background-size: 0% 100%;
+    animation: satScoreWipe 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes satScoreWipe {
+    from {
+        background-size: 100% 100%;
+    }
+    to {
+        background-size: 0% 100%;
+    }
+}
+
+/* Gauges: the arc and needle show where the score falls, so they go too.
+   The needle layer sits above the number; it must never take the click. */
+.speedometer.sat-concealed {
+    cursor: pointer !important;
+}
+
+.speedometer.sat-concealed .fill,
+.speedometer.sat-concealed .marker-container {
     visibility: hidden !important;
 }
 
-.sat-score-hidden {
-    background: #f0f0f0 !important;
-    border: 2px dashed #ccc !important;
-    border-radius: 8px !important;
-    padding: 12px !important;
-    margin: 4px 0 !important;
+.speedometer.sat-box .marker-container {
+    pointer-events: none !important;
+}
+
+/* "Your Score" bars: the bar length is the score, so the whole bar is covered */
+.progress-bar-container.sat-concealed {
+    cursor: pointer !important;
+}
+
+.progress-bar-container.sat-concealed .progress-bar-fill {
+    width: 100% !important;
+    background: #171a20 !important;
+}
+
+.progress-bar-container.sat-concealed .progress-bar-reference {
+    visibility: hidden !important;
+}
+
+/* Benchmark verdicts ("You've met the Math benchmark") wait for their score */
+.sat-veiled {
     position: relative !important;
-    min-height: 50px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
 }
 
-.sat-score-reveal-btn {
-    background: none !important;
-    border: none !important;
-    font-family: inherit !important;
-    font-size: 14px !important;
-    color: #666 !important;
-    cursor: pointer !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    padding: 8px 16px !important;
-    border-radius: 4px !important;
-    transition: all 0.2s ease !important;
+.sat-veiled * {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
 }
 
-.progress-bar-fill .sat-score-reveal-btn,
-.progress-bar-container .sat-score-reveal-btn {
-    font-size: 12px !important;
-    padding: 0 !important;
-    min-height: auto !important;
-    line-height: 1 !important;
-    background: none !important;
-    border: none !important;
-    color: inherit !important;
-    text-decoration: underline !important;
-    cursor: pointer !important;
+.sat-veiled::after {
+    content: attr(data-sat-hint);
+    position: absolute;
+    inset: 0;
+    text-align: inherit;
+    color: #5f6672;
+    -webkit-text-fill-color: #5f6672;
+    font-style: italic;
 }
 
-.display-flex .sat-score-reveal-btn {
-    flex: none !important;
-    margin-right: 8px !important;
-    font-size: 12px !important;
-    padding: 4px 8px !important;
-}
-
-.sat-score-reveal-btn:hover {
-    color: #28a745 !important;
-    background: rgba(40, 167, 69, 0.1) !important;
-}
-
-.sat-score-reveal-btn .reveal-icon {
-    font-size: 18px !important;
-    opacity: 0.7 !important;
-}
-
-.sat-score-reveal-btn:hover .reveal-icon {
-    opacity: 1 !important;
-}
-
-.sat-score-revealed {
-    animation: scoreReveal 0.5s ease-out !important;
-}
-
-@keyframes scoreReveal {
-    0% {
-        opacity: 0;
-    }
-    100% {
-        opacity: 1;
-    }
-}
-
-.sat-score-hidden[data-qc-id*="ds-tot-score"] {
-    background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%) !important;
-    border-color: #ccc !important;
-}
-
-.sat-score-hidden[data-qc-id*="Reading"] {
-    background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%) !important;
-    border-color: #ccc !important;
-}
-
-.sat-score-hidden[data-qc-id*="Math"] {
-    background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%) !important;
-    border-color: #ccc !important;
-}
-
-.score-list-score.sat-score-hidden {
-    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%) !important;
-    border-color: #dc3545 !important;
-}
-
-@media (max-width: 768px) {
-    .sat-score-hidden {
-        min-height: 40px !important;
-        padding: 8px !important;
+@media (prefers-reduced-motion: reduce) {
+    .sat-wipe {
+        animation: none;
     }
 
-    .sat-score-reveal-btn {
-        font-size: 12px !important;
-        padding: 6px 12px !important;
+    .sat-hidden {
+        transition: none !important;
     }
-}
-
-.sat-score-reveal-btn:focus {
-    outline: 2px solid #007bff !important;
-    outline-offset: 2px !important;
 }

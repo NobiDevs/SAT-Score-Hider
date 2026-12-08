@@ -1,0 +1,124 @@
+/*
+ * SAT Score Hider: page styles
+ *
+ * A hidden score keeps its own text and size; the text turns transparent and an
+ * ink block with a "?" covers it, so the page layout never moves.
+ */
+
+.sat-hidden {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    text-shadow: none !important;
+    text-decoration: none !important;
+    /* ink, with a "?" in the middle like the extension's icon */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M3 5.3C3 3.3 4.4 2 6.1 2c1.8 0 3.1 1.2 3.1 2.9 0 1.4-.8 2.1-1.8 2.8-.9.6-1.3 1.2-1.3 2.4v.9' fill='none' stroke='%23f6f7f8' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6.1' cy='15' r='1.4' fill='%23f6f7f8'/%3E%3C/svg%3E") center / auto 0.68em no-repeat, #171a20 !important;
+    background-origin: content-box !important;
+    background-clip: content-box !important;
+    border-radius: 0.14em !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    transition: background-color 0.15s ease-out !important;
+}
+
+div.sat-hidden,
+p.sat-hidden {
+    width: fit-content !important;
+}
+
+.sat-hidden * {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.sat-hidden:hover {
+    background-color: #2e3541 !important;
+}
+
+.sat-hidden:focus-visible {
+    outline: 2px solid #0e7a63 !important;
+    outline-offset: 0.2em !important;
+}
+
+/* the one authored moment: the ink retracts to the right, uncovering the score */
+.sat-wipe {
+    background-image: linear-gradient(#171a20, #171a20);
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-clip: content-box;
+    background-size: 0% 100%;
+    animation: satScoreWipe 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes satScoreWipe {
+    from {
+        background-size: 100% 100%;
+    }
+    to {
+        background-size: 0% 100%;
+    }
+}
+
+/* Gauges: the arc and needle show where the score falls, so they go too.
+   The needle layer sits above the number; it must never take the click. */
+.speedometer.sat-concealed {
+    cursor: pointer !important;
+}
+
+.speedometer.sat-concealed .fill,
+.speedometer.sat-concealed .marker-container {
+    visibility: hidden !important;
+}
+
+.speedometer.sat-box .marker-container {
+    pointer-events: none !important;
+}
+
+/* "Your Score" bars: the bar length is the score, so the whole bar is covered */
+.progress-bar-container.sat-concealed {
+    cursor: pointer !important;
+}
+
+.progress-bar-container.sat-concealed .progress-bar-fill {
+    width: 100% !important;
+    background: #171a20 !important;
+}
+
+.progress-bar-container.sat-concealed .progress-bar-reference {
+    visibility: hidden !important;
+}
+
+/* Benchmark verdicts ("You've met the Math benchmark") wait for their score */
+.sat-veiled {
+    position: relative !important;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+.sat-veiled * {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.sat-veiled::after {
+    content: attr(data-sat-hint);
+    position: absolute;
+    inset: 0;
+    text-align: inherit;
+    color: #5f6672;
+    -webkit-text-fill-color: #5f6672;
+    font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sat-wipe {
+        animation: none;
+    }
+
+    .sat-hidden {
+        transition: none !important;
+    }
+}
